@@ -1,0 +1,22 @@
+services:
+  cv-reader:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      API_KEY: ${API_KEY:?isi API_KEY}
+      EMBED_MODEL: ${EMBED_MODEL:-}
+      EMBED_PREFIX: ${EMBED_PREFIX:-}
+      EMBED_DEVICE: ${EMBED_DEVICE:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      DEFAULT_MODEL: ${DEFAULT_MODEL:-}
+      HEADER_THRESHOLD: ${HEADER_THRESHOLD:-}
+      LINE_THRESHOLD: ${LINE_THRESHOLD:-}
+      AUTO_TRAIN_EVERY: ${AUTO_TRAIN_EVERY:-}
+      AUTO_TRAIN_ALGORITHM: ${AUTO_TRAIN_ALGORITHM:-}
+      QDRANT_URL: ${QDRANT_URL:-}
+    volumes: ["cvdata:/srv/data"]
+    restart: unless-stopped
+volumes:
+  cvdata:

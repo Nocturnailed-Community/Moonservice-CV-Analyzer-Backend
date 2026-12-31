@@ -1,0 +1,39 @@
+# Fitur yang diekstrak dari CV. Bebas tambah/ubah/hapus (atau lewat API /features).
+# type   : regex    -> cari pola `regex`
+#          section  -> ambil baris di bawah heading `headers`
+#          keywords -> cocokkan daftar `keywords`
+#          first_line -> baris pertama yang mirip nama
+# examples: contoh isi, dipakai model similarity
+# weight : tingkat kepentingan (1-10), menentukan urutan "highlights"
+features:
+  - name: nama
+    type: first_line
+    weight: 10
+  - name: email
+    type: regex
+    regex: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    weight: 9
+  - name: telepon
+    type: regex
+    regex: '(?:\+62|62|0)[\s-]?8\d{1,3}(?:[\s-]?\d{3,4}){2}'
+    weight: 8
+  - name: pendidikan
+    type: section
+    headers: [pendidikan, education, riwayat pendidikan]
+    examples: ["S1 Teknik Informatika, Universitas, 2019 - 2023"]
+    weight: 7
+  - name: pengalaman
+    type: section
+    headers: [pengalaman, pengalaman kerja, experience, work experience]
+    examples: ["Software Engineer di PT Contoh (2021 - sekarang)"]
+    weight: 9
+  - name: skill
+    type: keywords
+    headers: [skill, skills, keahlian, kemampuan]
+    keywords: [python, java, javascript, typescript, golang, rust, sql, fastapi, django, laravel, vue, react, docker, kubernetes, linux, machine learning, deep learning, nlp, tensorflow, pytorch, iot]
+    weight: 10
+  - name: sertifikasi
+    type: section
+    headers: [sertifikasi, certification, certifications, lisensi]
+    examples: ["Sertifikat kompetensi BNSP"]
+    weight: 6

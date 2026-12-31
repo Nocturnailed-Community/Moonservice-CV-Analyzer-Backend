@@ -1,0 +1,15 @@
+Budi Santoso
+budi.santoso@example.com | 0812-3456-7890
+
+Pendidikan
+S1 Teknik Informatika, Universitas Contoh, 2019 - 2023
+
+Pengalaman Kerja
+Backend Developer di PT Maju Contoh (2023 - sekarang)
+Membangun REST API dengan FastAPI dan PostgreSQL
+
+Skill
+Python, FastAPI, Docker, SQL, Linux
+
+Sertifikasi
+BNSP Junior Web Developer
