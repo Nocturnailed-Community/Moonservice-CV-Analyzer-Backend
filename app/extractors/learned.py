@@ -131,7 +131,9 @@ def extract(text: str, features: list[Feature], version: int) -> dict[str, list[
         return result
     labels = predict(model, classes, x)
     for f in features:
-        if f.type == "section" and f.name in classes:
-            result[f.name] = list(dict.fromkeys(
-                ln for ln, lb in zip(lines, labels) if lb == f.name and not rules.header_of(ln, features)))
+        if f.type in ("section", "label") and f.name in classes:
+            found = [ln for ln, lb in zip(lines, labels) if lb == f.name and not rules.header_of(ln, features)]
+            if f.type == "label":  # buang "Label:" di depan nilai
+                found = [ln.partition(":")[2].strip() or ln for ln in found]
+            result[f.name] = list(dict.fromkeys(found))
     return result

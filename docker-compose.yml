@@ -16,6 +16,9 @@ services:
       AUTO_TRAIN_EVERY: ${AUTO_TRAIN_EVERY:-}
       AUTO_TRAIN_ALGORITHM: ${AUTO_TRAIN_ALGORITHM:-}
       QDRANT_URL: ${QDRANT_URL:-}
+      MASK_LLM: ${MASK_LLM:-}
+      MASK_VECTOR: ${MASK_VECTOR:-}
+      TEMPLATE_THRESHOLD: ${TEMPLATE_THRESHOLD:-}
     volumes: ["cvdata:/srv/data"]
     restart: unless-stopped
 volumes:

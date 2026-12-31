@@ -25,6 +25,9 @@ DEFAULT_MODEL = env("DEFAULT_MODEL", "similarity")
 HEADER_THRESHOLD = float(env("HEADER_THRESHOLD", "0.75"))
 LINE_THRESHOLD = float(env("LINE_THRESHOLD", "0.55"))
 QDRANT_URL = env("QDRANT_URL")
+MASK_LLM = env("MASK_LLM", "true").lower() == "true"
+MASK_VECTOR = env("MASK_VECTOR", "false").lower() == "true"
+TEMPLATE_THRESHOLD = float(env("TEMPLATE_THRESHOLD", "0.6"))
 AUTO_TRAIN_EVERY = int(env("AUTO_TRAIN_EVERY", "0"))
 AUTO_TRAIN_ALGORITHM = env("AUTO_TRAIN_ALGORITHM", "logreg")
 MAX_UPLOAD_BYTES = int(env("MAX_UPLOAD_MB", "5")) * 1024 * 1024

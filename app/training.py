@@ -25,7 +25,7 @@ def is_holdout(text: str) -> bool:
 
 
 def label_lines(lines: list[str], correction: dict, features: list) -> list[str]:
-    targets = [(f.name, _norm(v)) for f in features if f.type == "section"
+    targets = [(f.name, _norm(v)) for f in features if f.type in ("section", "label")
                for v in correction.get(f.name, []) if _norm(v)]
     labels = []
     for line in lines:
@@ -42,13 +42,13 @@ def _score(model, classes, docs) -> float:
     return float(f1_score(y, pred, labels=wanted, average="macro", zero_division=0))
 
 
-def train(algorithm: str = "logreg", force_activate: bool = False) -> dict:
+def train(algorithm: str = "logreg", force_activate: bool = False, template: str = "") -> dict:
     if algorithm not in learned.ALGORITHMS:
         raise ValueError(f"algorithm harus salah satu dari {learned.ALGORITHMS}")
     with _train_lock:
         features = feat.load()
         train_docs, test_docs, seen = [], [], set()
-        for log in sorted(db.corrected_logs(), key=lambda r: r["id"]):
+        for log in sorted(db.corrected_logs(template), key=lambda r: r["id"]):
             key = _norm(log["text"])
             if key in seen:  # CV yang diunggah berulang dihitung sekali
                 continue
@@ -67,7 +67,7 @@ def train(algorithm: str = "logreg", force_activate: bool = False) -> dict:
                    "f1_macro": _score(model, classes, test_docs) if has_test else None}
 
         family = learned.family(algorithm)
-        current = db.active_version(family)
+        current = db.active_version(family, template)
         if current and has_test:
             try:
                 metrics["previous_f1_macro"] = _score(*learned.load(current), test_docs)
@@ -76,9 +76,9 @@ def train(algorithm: str = "logreg", force_activate: bool = False) -> dict:
 
         # model baru hanya aktif otomatis bila terukur tidak lebih buruk
         promote = force_activate or (has_test and (current is None or metrics["f1_macro"] >= metrics["previous_f1_macro"]))
-        version = db.add_model(algorithm, family, metrics)
+        version = db.add_model(algorithm, family, metrics, template)
         learned.save(version, algorithm, model, classes, train_docs[0][0].shape[1])
         if promote:
             db.activate(version)
-        return {"version": version, "model": family, "algorithm": algorithm,
+        return {"version": version, "template": template, "model": family, "algorithm": algorithm,
                 "activated": bool(promote), "metrics": metrics}

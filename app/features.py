@@ -9,11 +9,12 @@ from . import config
 
 class Feature(BaseModel):
     name: str = Field(pattern=r"^[a-z0-9_]{1,40}$")
-    type: Literal["regex", "section", "keywords", "first_line"] = "section"
+    type: Literal["regex", "section", "keywords", "first_line", "label"] = "section"
     regex: str | None = None
     headers: list[str] = []
     keywords: list[str] = []
     description: str = ""
+    sensitive: bool = False  # disamarkan saat dikirim ke LLM
     examples: list[str] = []  # contoh isi, membantu model similarity
     weight: int = Field(5, ge=1, le=10)
 

@@ -11,6 +11,9 @@ COMMON_HEADERS = {
 }
 
 
+NOT_NAMES = {"curriculum vitae", "resume", "cv", "daftar riwayat hidup", "data diri", "data pribadi"}
+
+
 def header_of(line: str, features: list[Feature]) -> str | None:
     """Kembalikan nama heading (lowercase) bila baris ini heading section."""
     key = line.lower().rstrip(" :")
@@ -38,6 +41,11 @@ def extract(text: str, features: list[Feature]) -> dict[str, list[str]]:
             values = [m.group(0).strip() for m in re.finditer(f.regex, text)]
         elif f.type == "section":
             values = [ln for ln, s in zip(lines, secs) if s in headers and not header_of(ln, features)]
+        elif f.type == "label":
+            for ln in lines:
+                key, sep, val = ln.partition(":")
+                if sep and key.strip().lower() in headers and val.strip():
+                    values.append(val.strip())
         elif f.type == "keywords":
             low = text.lower()
             values = [k for k in f.keywords if re.search(rf"(?<!\w){re.escape(k.lower())}(?!\w)", low)]
@@ -45,7 +53,7 @@ def extract(text: str, features: list[Feature]) -> dict[str, list[str]]:
             values = next(
                 ([ln] for ln in lines[:8]
                  if re.fullmatch(r"[A-Za-z .,'-]{3,60}", ln) and not header_of(ln, features)
-                 and ln.lower() not in {"curriculum vitae", "resume", "cv"}),
+                 and ln.lower() not in NOT_NAMES),
                 [],
             )
         result[f.name] = list(dict.fromkeys(values))

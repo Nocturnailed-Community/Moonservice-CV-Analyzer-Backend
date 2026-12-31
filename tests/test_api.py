@@ -104,7 +104,8 @@ def test_chat(client, monkeypatch):
     url, kw = sent[-1]
     assert url.endswith("/chat/completions") and kw["headers"]["Authorization"] == "Bearer sk-test"
     assert [m["role"] for m in kw["json"]["messages"]] == ["system", "user", "assistant", "user"]
-    assert "Rina" in kw["json"]["messages"][0]["content"] and "Sinta" not in kw["json"]["messages"][0]["content"]
+    system = kw["json"]["messages"][0]["content"]
+    assert "[NAMA_1]" in system and "Rina" not in system and "Sinta" not in system
     other = {"message": "x", "cv_id": b, "session_id": r["session_id"]}
     assert client.post("/chat", json=other).status_code == 409
     many = client.post("/chat", json={"message": "siapa yang bisa python?"}).json()
